@@ -135,6 +135,12 @@ ln -s "$PWD/target/release/yank" ~/bin/yank
 cp bin/yank-pop ~/bin/
 ```
 
+## Energy
+
+The energy badge at the top works like the label on a fridge.
+[grade](https://github.com/isene/grade#grades-measured) measured yank while nobody used the laptop. It used under 0.1 mW, which is class A.
+The classes run from A, under 1 mW, to G, over 300 mW.
+
 ## License
 
 Public domain (Unlicense).
