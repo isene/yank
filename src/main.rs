@@ -284,7 +284,7 @@ fn watch() {
                     if !is_text(prop.format, prop.type_, png) {
                         break 'text; // another answer was there; its own notice follows
                     }
-                    let text = String::from_utf8_lossy(&prop.value).to_string();
+                    let text = entry_text(&prop.value);
                     let trimmed = text.trim();
                     if trimmed.is_empty() || text.len() > MAX_ENTRY {
                         break 'text;
@@ -355,6 +355,12 @@ fn watch() {
 /// programs into the one property. What is there when a text is announced
 /// can then be the other program's list of formats, 32-bit numbers, or a
 /// picture. Read as text, that list became an entry of odd bytes.
+/// A copy as it is recorded. An Enter at the end goes, so `echo x | xclip`
+/// and a selected x make one entry, not two.
+fn entry_text(raw: &[u8]) -> String {
+    String::from_utf8_lossy(raw).trim_end_matches(['\n', '\r']).to_string()
+}
+
 fn is_text(format: u8, type_: Atom, png: Atom) -> bool {
     format == 8 && type_ != png
 }
@@ -1090,6 +1096,14 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn an_enter_at_the_end_is_not_a_second_entry() {
+        use super::entry_text;
+        assert_eq!(entry_text(b"! /tmp/go.sh\n"), "! /tmp/go.sh");
+        assert_eq!(entry_text(b"a\nb\r\n\n"), "a\nb");
+        assert_eq!(entry_text(b"  x  "), "  x  ");
+    }
+
     #[test]
     fn rows_fade_with_age_to_a_floor() {
         assert_eq!(shade(0), 231);
